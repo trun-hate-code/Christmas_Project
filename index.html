@@ -1,0 +1,259 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+	<link rel="shortcut icon" href="imgs/favicon.ico" type="image/x-icon" />
+
+	<link rel="stylesheet" type="text/css" href="css/normalize.css" media="all" />
+	<link rel="stylesheet" type="text/css" href="css/jquery-ui.css" media="all" />
+	<link rel="stylesheet" type="text/css" href="css/style.css" media="all" />
+	
+	
+	<script type="text/javascript" src="js/jquery.js"></script>
+	<script type="text/javascript" src="js/jquery-ui.js"></script>
+    <script type="text/javascript" src="js/howler.min.js"></script>
+	<script type="text/javascript" src="js/typed.js"></script>
+	<script type="text/javascript" src="js/ThreeCanvas.js"></script>
+	<script type="text/javascript" src="js/Snow.js"></script>
+	<script type="text/javascript" src="js/Custom.js"></script>
+	
+</head>
+<body onLoad="loading();">
+	
+	<div id="loading">
+		<div class="spinner">
+        </div>
+	</div>
+	
+	<div id="wrap">
+        
+        <div class="snow">
+        </div>
+        
+        <div class="ice">
+        </div>
+
+        <img id="santaClaus" alt="Santa Claus" />
+
+        <div id="letter">
+        	<span class="message"></span>
+        </div>
+
+        <img id="reindeer" src="imgs/Post Love GIF by Molang.gif" alt="Reindeer" />
+	</div>
+	<style>
+    #music-player {
+        position: fixed;
+        bottom: 120px; left: 20px;
+        width: 220px;
+        background-color: rgba(0, 0, 0, 0.7);
+        padding: 15px;
+        border-radius: 10px;
+        color: white;
+        z-index: 9999;
+        border: 2px solid #fff;
+        font-family: Arial, sans-serif;
+    }
+    #music-player h3 { margin-top: 0; text-align: center; color: #ffcc00; border-bottom: 1px solid #555; padding-bottom: 10px; }
+    #playlist-ui { list-style: none; padding: 0; margin: 0; max-height: 150px; overflow-y: auto; }
+    #playlist-ui li { padding: 8px; cursor: pointer; border-bottom: 1px solid #444; font-size: 14px; }
+    #playlist-ui li:hover { background-color: rgba(255, 255, 255, 0.2); }
+    .active-song { color: #00ff00; font-weight: bold; }
+    /* Thanh cuộn */
+    #playlist-ui::-webkit-scrollbar { width: 5px; }
+    #playlist-ui::-webkit-scrollbar-thumb { background: #888; border-radius: 5px; }
+</style>
+
+<div id="music-player">
+    <h3>🎄 Christmas Playlist 🎵</h3>
+    <ul id="playlist-ui">
+        </ul>
+</div>
+<style>
+    /* 1. Class chung cho các hộp trôi nổi */
+    .floating-box {
+        position: fixed;
+        background-color: rgba(0, 0, 0, 0.85);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 8px;
+        color: white;
+        font-family: Arial, sans-serif;
+        z-index: 9999;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        
+        /* TÍNH NĂNG RESIZE (THAY ĐỔI KÍCH THƯỚC) */
+        resize: both;     /* Cho phép kéo dãn 2 chiều */
+        overflow: hidden; /* Ẩn phần thừa nếu thu nhỏ quá */
+        min-width: 200px; /* Chiều rộng tối thiểu */
+        min-height: 60px; /* Chiều cao tối thiểu */
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* 2. Thanh tiêu đề (Tay cầm kéo thả) */
+    .drag-header {
+        padding: 5px;
+        background-color: rgba(255, 255, 255, 0.15);
+        border-bottom: 1px solid #555;
+        cursor: move; /* Con trỏ di chuyển */
+        font-size: 12px;
+        font-weight: bold;
+        color: #ffcc00;
+        text-align: center;
+        user-select: none;
+        flex-shrink: 0; /* Không bị co lại khi resize hộp */
+    }
+    .drag-header:hover { background-color: rgba(255, 255, 255, 0.25); }
+
+    /* 3. Nội dung bên trong (Tự dãn nở theo hộp) */
+    .box-content {
+        padding: 10px;
+        flex-grow: 1; /* Tự động lấp đầy khoảng trống còn lại */
+        overflow: auto; /* Hiện thanh cuộn nếu nội dung dài hơn hộp */
+    }
+
+    /* === VỊ TRÍ MẶC ĐỊNH === */
+    #control-box {
+        bottom: 20px; left: 20px;
+        width: 260px; height: 80px;
+    }
+
+    /* === GIAO DIỆN CHI TIẾT === */
+    .control-row { display: flex; align-items: center; justify-content: space-between; height: 100%; }
+    
+    #playPauseBtn {
+        background: none; border: 1px solid #fff; color: #fff;
+        border-radius: 50%; width: 35px; height: 35px;
+        cursor: pointer; display: flex; align-items: center; justify-content: center;
+        font-size: 16px; transition: 0.2s; flex-shrink: 0;
+    }
+    #playPauseBtn:hover { background-color: #ffcc00; color: #000; border-color: #ffcc00; transform: scale(1.1); }
+    
+    .volume-container { display: flex; align-items: center; gap: 5px; font-size: 12px; width: 100%; justify-content: flex-end;}
+    #volumeSlider { width: 100px; height: 4px; accent-color: #ffcc00; cursor: pointer;}
+
+    #playlist-ui { list-style: none; padding: 0; margin: 0; }
+    #playlist-ui li { padding: 6px; cursor: pointer; border-bottom: 1px solid #444; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #playlist-ui li:hover { background-color: rgba(255, 255, 255, 0.2); }
+    .active-song { color: #00ff00; font-weight: bold; }
+    
+    /* Scrollbar đẹp */
+    .box-content::-webkit-scrollbar { width: 4px; height: 4px; }
+    .box-content::-webkit-scrollbar-thumb { background: #888; border-radius: 4px; }
+    .box-content::-webkit-scrollbar-corner { background: transparent; }
+</style>
+
+<div id="control-box" class="floating-box">
+    <div id="control-header" class="drag-header">:: Điều Khiển ::</div>
+    <div class="box-content control-row">
+        <button id="playPauseBtn" onclick="togglePlay()">▶</button>
+        <div class="volume-container">
+            <span>🔊</span>
+            <input type="range" id="volumeSlider" min="0" max="1" step="0.1" value="1" oninput="changeVolume(this.value)">
+        </div>
+    </div>
+</div>
+
+<script>
+    /* --- PHẦN 1: LOGIC KÉO THẢ (DRAG & DROP) --- */
+    function setupDraggable(boxId, headerId) {
+        const box = document.getElementById(boxId);
+        const header = document.getElementById(headerId);
+        let isDragging = false, startX, startY;
+
+        header.onmousedown = function(e) {
+            e.preventDefault();
+            isDragging = true;
+            // Tính khoảng cách chuột
+            startX = e.clientX - box.getBoundingClientRect().left;
+            startY = e.clientY - box.getBoundingClientRect().top;
+            
+            // Chuyển sang định vị Top/Left để kéo mượt hơn
+            // Quan trọng: Phải giữ nguyên width/height hiện tại khi chuyển chế độ
+            const rect = box.getBoundingClientRect();
+            box.style.width = rect.width + "px";
+            box.style.height = rect.height + "px";
+            box.style.bottom = "auto"; 
+            box.style.right = "auto";
+        };
+
+        document.onmousemove = function(e) {
+            if (!isDragging) return;
+            e.preventDefault();
+            box.style.left = (e.clientX - startX) + "px";
+            box.style.top = (e.clientY - startY) + "px";
+        };
+
+        document.onmouseup = function() { isDragging = false; };
+    }
+
+    // Kích hoạt cho cả 2 hộp
+    setupDraggable("control-box", "control-header");
+	//setupDraggable("music-player", "music-player-header");
+
+    /* --- PHẦN 2: LOGIC NHẠC (GIỮ NGUYÊN) --- */
+    var playlist = [
+        { title: "Điều Ước Đêm Giáng Sinh", file: "song/Điều Ước Đêm Giáng Sinh.mp3" },
+        { title: "Chẳng Giống Giáng Sinh",          file: "song/Chẳng Giống Giáng Sinh.mp3" },
+        { title: "Snowman",                 file: "song/Snowman.mp3" },
+		{ title: "Hòa Nhịp Giáng Sinh",        file: "song/Hòa Nhịp Giáng Sinh.mp3" },
+		{ title: "Santa Tell Me", file: "song/Santa Tell Me.mp3" },
+        { title: "Khoảng Trống",         file: "song/Khoảng Trống.mp3" },
+        { title: "Nghĩ Nhiều",         file: "song/Nghĩ Nhiều.mp3" }
+    ];
+
+    var currentSound = null;
+    var currentIndex = 0;
+    var isPlaying = false;
+    var playBtn = document.getElementById('playPauseBtn');
+
+    function playSong(index) {
+        if (currentSound) currentSound.stop();
+        currentIndex = index;
+        currentSound = new Howl({
+            urls: [playlist[index].file],
+            autoplay: true, loop: false,
+            volume: document.getElementById('volumeSlider').value,
+            onend: function() { playNext(); },
+            onplay: function() { isPlaying = true; updatePlayButton(); },
+            onpause: function() { isPlaying = false; updatePlayButton(); },
+            onstop: function() { isPlaying = false; updatePlayButton(); }
+        });
+        renderPlaylist();
+    }
+
+    function togglePlay() {
+        if (!currentSound) playSong(0);
+        else isPlaying ? currentSound.pause() : currentSound.play();
+    }
+
+    function changeVolume(val) { Howler.volume(val); }
+    function updatePlayButton() { playBtn.innerHTML = isPlaying ? "||" : "▶"; }
+
+    function playNext() {
+        currentIndex++;
+        if (currentIndex >= playlist.length) currentIndex = 0;
+        playSong(currentIndex);
+    }
+
+    function renderPlaylist() {
+        var ui = document.getElementById('playlist-ui');
+        ui.innerHTML = '';
+        playlist.forEach((song, i) => {
+            var li = document.createElement('li');
+            li.innerHTML = (i + 1) + ". " + song.title;
+            if (i === currentIndex) li.className = 'active-song';
+            li.onclick = function() { playSong(i); };
+            ui.appendChild(li);
+        });
+    }
+
+    renderPlaylist();
+    document.body.addEventListener('click', function() {
+        if (!currentSound) playSong(0);
+    }, { once: true });
+</script>
+</body>
+</html>
